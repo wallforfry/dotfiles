@@ -121,12 +121,14 @@ with `chezmoi status`, which prints paths only.
 - What is sensitive and still needed at deploy time is encrypted with `age`: `~/.secrets`,
   `~/.ssh/config.d/nas.conf`, `~/.config/zsh/pro.zsh`, `~/.config/zsh/pro.zprofile`,
   `~/.config/git/pro.gitconfig`, `~/.claude/CONTEXT.md`, `~/.config/dotfiles/sensible.txt` - the
-  list of names `dotfiles verify` forbids, which is itself the data to protect. Add one with
-  `chezmoi add --encrypt <path>`, which the operator runs: it needs the passphrase, so an agent
-  cannot.
+  list of names `dotfiles verify` forbids, which is itself the data to protect. Add or refresh one
+  with `chezmoi --source <checkout> add --encrypt <path>`: encryption targets the public key in
+  `age-recipients.txt` and needs no secret, so an agent can run it without reading the cleartext
+  ([ADR-018](docs/adr/018-chiffrement-par-paire-de-cles.md)). Only decryption needs the private key,
+  which the passphrase unlocks once per machine.
 - Public files load those fragments without naming what is in them - a `[ -f … ] && source …`, a git
   `[include]`, an `@CONTEXT.md` guarded by the `pro` profile.
 - Fragments specific to the `pro` profile are listed in `.chezmoiignore` under
-  `{{ if ne .profile "pro" }}`, so other machines never prompt for a passphrase they do not need.
+  `{{ if ne .profile "pro" }}`, so other machines never decrypt nor deploy content they do not use.
 - An encrypted file is still downloadable by anyone. The passphrase is the only barrier, and it is
   attackable offline: never weaken it, never write it down here.
