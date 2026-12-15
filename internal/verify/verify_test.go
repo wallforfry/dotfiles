@@ -224,6 +224,18 @@ func TestDeadSkillLinksReportsOnlyMissingRelativeTargets(t *testing.T) {
 	}
 }
 
+func TestDeadSkillLinksReportsUnreadableFile(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	if err := os.Symlink(filepath.Join(dir, "absent.md"), filepath.Join(dir, "SKILL.md")); err != nil {
+		t.Fatal(err)
+	}
+	got := deadSkillLinks(dir)
+	if len(got) != 1 || !strings.Contains(got[0], "SKILL.md illisible") {
+		t.Fatalf("deadSkillLinks() = %q", got)
+	}
+}
+
 func TestAllControlsResolveToOneCheck(t *testing.T) {
 	v := &verifier{}
 	for _, control := range allControls() {

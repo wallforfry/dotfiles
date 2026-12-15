@@ -187,14 +187,19 @@ var (
 func deadSkillLinks(dir string) []string {
 	var dead []string
 	_ = filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
-		if err != nil || entry.IsDir() || filepath.Ext(path) != ".md" {
+		relative, _ := filepath.Rel(dir, path)
+		if err != nil {
+			dead = append(dead, fmt.Sprintf("non vérifiable : %s illisible", relative))
+			return nil
+		}
+		if entry.IsDir() || filepath.Ext(path) != ".md" {
 			return nil
 		}
 		content, err := os.ReadFile(path)
 		if err != nil {
+			dead = append(dead, fmt.Sprintf("non vérifiable : %s illisible", relative))
 			return nil
 		}
-		relative, _ := filepath.Rel(dir, path)
 		prose := markdownCode.ReplaceAllString(string(content), "")
 		for _, match := range markdownLinkTarget.FindAllStringSubmatch(prose, -1) {
 			target, _, _ := strings.Cut(match[1], "#")
