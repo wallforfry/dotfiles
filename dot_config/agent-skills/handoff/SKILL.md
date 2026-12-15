@@ -70,8 +70,9 @@ No options. The output is a single fenced block for the user to paste into a new
 - **Being triggered mid-task by the hook** - the threshold fires at the end of a turn regardless of
   where the work stands. Say plainly under **Next step** that a step is half-done, rather than
   implying it is complete.
-- **Expecting the hook to fire with no known window** - it needs `CLAUDE_CODE_AUTO_COMPACT_WINDOW` or
-  `HANDOFF_TOKEN_THRESHOLD`. Invoke the skill manually when neither is set.
+- **Expecting the hook to fire before 300k tokens** - with neither `HANDOFF_TOKEN_THRESHOLD` nor
+  `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set, it falls back to 300k. On a smaller window the host may
+  compact first: invoke the skill yourself when the window gets tight.
 - **Waiting for the hook on another host** - no host but Claude arms it. Waiting there means
   compacting instead of handing off.
 - **Calling `semctx_control_handoff` without a planning bundle** - the request requires the bundle

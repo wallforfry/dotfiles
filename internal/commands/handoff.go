@@ -10,6 +10,10 @@ import (
 	"strconv"
 )
 
+// The Claude desktop app sets neither variable. Measured over 297 compactions in December 2026,
+// the host compacted at a median of 367k tokens and a 5th percentile of 214k.
+const defaultHandoffThreshold = 300_000
+
 type hookInput struct {
 	TranscriptPath string `json:"transcript_path"`
 	SessionID      string `json:"session_id"`
@@ -162,7 +166,7 @@ func handoffThreshold(runtime Runtime) (int64, bool) {
 	}
 	window, present := runtime.LookupEnv("CLAUDE_CODE_AUTO_COMPACT_WINDOW")
 	if !present || window == "" {
-		return 0, false
+		return defaultHandoffThreshold, true
 	}
 	parsed, valid := positiveDecimal(window)
 	if !valid {
