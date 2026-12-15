@@ -202,6 +202,28 @@ func TestDisallowedIPLines(t *testing.T) {
 	}
 }
 
+func TestDeadSkillLinksReportsOnlyMissingRelativeTargets(t *testing.T) {
+	t.Parallel()
+	dir := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(dir, "references"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	files := map[string]string{
+		"SKILL.md":             "[ok](references/a.md) [anchor](references/a.md#x) [web](https://example.com) [gone](references/b.md)",
+		"references/a.md":      "[up](../SKILL.md) [local](#section) `[code](<slug>)`\n```\n[block](missing.md)\n```\n",
+		"references/notes.txt": "[ignored](missing.md)",
+	}
+	for name, content := range files {
+		if err := os.WriteFile(filepath.Join(dir, name), []byte(content), 0o600); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := deadSkillLinks(dir)
+	if len(got) != 1 || !strings.Contains(got[0], "references/b.md") {
+		t.Fatalf("deadSkillLinks() = %q", got)
+	}
+}
+
 func TestAllControlsResolveToOneCheck(t *testing.T) {
 	v := &verifier{}
 	for _, control := range allControls() {
