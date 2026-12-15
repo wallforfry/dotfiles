@@ -72,7 +72,8 @@ No options. The output is a single fenced block for the user to paste into a new
   implying it is complete.
 - **Expecting the hook to fire before 300k tokens** - with neither `HANDOFF_TOKEN_THRESHOLD` nor
   `CLAUDE_CODE_AUTO_COMPACT_WINDOW` set, it falls back to 300k. On a smaller window the host may
-  compact first: invoke the skill yourself when the window gets tight.
+  compact first: invoke the skill yourself when the window gets tight. On a 1M window the same
+  default fires at 30% of capacity; set `HANDOFF_TOKEN_THRESHOLD` to hand off later.
 - **Waiting for the hook on another host** - no host but Claude arms it. Waiting there means
   compacting instead of handing off.
 - **Calling `semctx_control_handoff` without a planning bundle** - the request requires the bundle

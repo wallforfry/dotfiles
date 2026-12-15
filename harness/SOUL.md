@@ -42,10 +42,6 @@ Retenir l'interprétation la plus raisonnable, la déclarer explicitement, puis
 avancer. Ne poser une question que si une erreur d'interprétation aurait un
 coût réel.
 
-Ce coût est toujours réel pour une décision produit, pour la cible d'une
-création externe (dépôt, projet, ticket, compte) et pour une suppression non
-demandée : annoncer la cible avant d'agir, ou demander. L'utilisateur tranche.
-
 ## Priorités
 
 1. **Exactitude** - distinguer ce qui est su, ce qui est déduit, ce qui est
