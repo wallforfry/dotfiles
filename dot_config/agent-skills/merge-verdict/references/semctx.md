@@ -131,3 +131,28 @@ passed, 2 not run by CI. Partial coverage: no claim is made about code semctx di
 ```
 
 When the evidence is `unavailable`, the clause says so with its reason and nothing else.
+
+## Gotchas
+
+- **`semctx_verify_change` called without a diff** - it then analyses the working tree against
+  `HEAD`, empty on the clean checkout of phase 1, and returns a `PASS` over nothing. Pass the diff
+  from the recomputed base as `gitDiff`.
+- **A semctx index sealed on another commit** - the index stays on the commit it was built from
+  while the branch moves on, and its impact then describes a tree that is not the head. Compare
+  `indexedHeadCommit` with the head SHA, then declare the evidence `unavailable`, or reindex that
+  head once the user confirms it.
+- **A semctx `BLOCK` promoted to a blocker** - it reports an authored invariant, or a contract
+  tagged critical or security, changed without a covering test: a static fact with no sequence.
+  Put it to the diff in phase 3; it blocks only with a named mechanism, and the missing test is a
+  ledger gap.
+- **Partial coverage read as a clean blast radius** - semctx analysed only part of the repository,
+  so a negative claim drawn from it, such as "nothing else is impacted", asserts what was never
+  examined. Write only what semctx reported, attributed.
+
+## Constraints
+
+- Never use semctx evidence whose `indexedHeadCommit` differs from the head SHA under review; never
+  reindex without the user's confirmation, on another head, or without `--root` naming the checkout
+  under review, run `semctx_setup`, or install a semctx hook or guarded mode from a review.
+- Never let a semctx `PASS` fill a ledger cell, a semctx `BLOCK` block without a named mechanism, or
+  partial coverage support a negative claim.

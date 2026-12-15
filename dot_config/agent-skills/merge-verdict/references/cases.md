@@ -9,6 +9,13 @@ skill whose first phase is anchoring. A scratch repository is fine - the domain 
 shape of the diff does. Cases C and D isolate the contract and ledger rules and make no claim about
 forge behaviour.
 
+## Typical requests
+
+"is #1042 safe to merge?" (phase 1 finds the branch stacked and the shown diff twice its real size),
+"review this PR before I approve it" (phase 3 turns a vague unease into a named mechanism, or drops
+it), "they pushed the fixes, re-review" (phase 6 finds the previous marker, sees a new SHA, and
+publishes a second verdict rather than editing the first).
+
 ## Case A - changes required (Bitbucket)
 
 **Diff.** An endpoint that reads a state, decides from it, and writes. The read sits outside the

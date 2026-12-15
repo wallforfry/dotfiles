@@ -80,8 +80,11 @@ re-anchor: everything measured so far belongs to a commit nobody will merge.
 
 ## Finding the real base
 
-The base the forge reports is the merge target, not the review base. Ask git what the PR actually carries
-before reading a line of diff:
+The base the forge reports is the merge target, not the review base, and it errs in both directions.
+A PR that targets its parent branch hides what the parent still owes; a PR that targets the
+integration branch while sitting on an unmerged parent swells with the parent's work. Recompute the
+base from the parent's head and put retargeting in the lift criterion. Ask git what the PR actually
+carries before reading a line of diff:
 
 ```sh
 git log --oneline <dest>..<head>          # every commit the merge would bring in
