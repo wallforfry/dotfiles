@@ -2,6 +2,7 @@ package verify
 
 import (
 	"fmt"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -102,6 +103,9 @@ func (v *verifier) checkSkills() {
 		}
 		v.validateSkillIndex(slug, fm, listed)
 		v.validateSkillLayout(dir, slug)
+		for _, dead := range deadSkillLinks(dir) {
+			v.ko(fmt.Sprintf("%s : lien mort %s", slug, dead))
+		}
 	}
 	if len(listed) != len(dirs) {
 		v.ko(fmt.Sprintf("le tableau du README annonce %d skills pour %d répertoires", len(listed), len(dirs)))
@@ -173,6 +177,42 @@ func (v *verifier) validateSkillIndex(slug string, fm frontmatter, listed map[st
 		v.ko(fmt.Sprintf("%s : la ligne du README ne dérive plus de la description du frontmatter", slug))
 		fmt.Fprintf(v.stderr, "      README : %s\n      SKILL  : %s\n", row.description, expected)
 	}
+}
+
+var (
+	markdownLinkTarget = regexp.MustCompile(`\]\(([^)\s]+)\)`)
+	markdownCode       = regexp.MustCompile("(?s)```.*?```|`[^`\n]*`")
+)
+
+func deadSkillLinks(dir string) []string {
+	var dead []string
+	_ = filepath.WalkDir(dir, func(path string, entry fs.DirEntry, err error) error {
+		relative, _ := filepath.Rel(dir, path)
+		if err != nil {
+			dead = append(dead, fmt.Sprintf("non vérifiable : %s illisible", relative))
+			return nil
+		}
+		if entry.IsDir() || filepath.Ext(path) != ".md" {
+			return nil
+		}
+		content, err := os.ReadFile(path)
+		if err != nil {
+			dead = append(dead, fmt.Sprintf("non vérifiable : %s illisible", relative))
+			return nil
+		}
+		prose := markdownCode.ReplaceAllString(string(content), "")
+		for _, match := range markdownLinkTarget.FindAllStringSubmatch(prose, -1) {
+			target, _, _ := strings.Cut(match[1], "#")
+			if target == "" || strings.Contains(target, ":") {
+				continue
+			}
+			if _, err := os.Stat(filepath.Join(filepath.Dir(path), target)); err != nil {
+				dead = append(dead, fmt.Sprintf("« %s » dans %s", match[1], relative))
+			}
+		}
+		return nil
+	})
+	return dead
 }
 
 func (v *verifier) validateSkillLayout(dir, slug string) {

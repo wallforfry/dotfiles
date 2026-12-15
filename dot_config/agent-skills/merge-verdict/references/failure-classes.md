@@ -17,6 +17,18 @@ The same questions apply to a design document or an ADR: the mechanism under rev
 document authorises someone to build. A document that leaves a class open produces the defect during
 implementation instead of preventing it during review.
 
+## Who runs the sweep
+
+When the head under review was written in this session, delegate the sweep to a fresh read-only
+context scoped to the diff: the context that produced the diff shares the blind spot that produced
+the defect, and records `holds` for the class it has just broken. When no fresh context is
+available - a host that spawns no subagent, or a session whose rules forbid it - run the sweep here
+and write its provenance into the barrier paragraph as a declared limit of the evidence. Skipping the
+sweep is not the alternative, and neither is claiming an independence you did not have. The sweep
+can add findings; it can neither replace a ledger row nor turn `absent` behaviour-level evidence into
+`holds`. A semctx `BLOCK` or `WARN` is one more question for this sweep, and blocks only once a
+mechanism is named.
+
 ## 1. Atomicity and ordering
 
 **Ask:** is the read that grounds the decision inside the same transaction as the write it authorises?

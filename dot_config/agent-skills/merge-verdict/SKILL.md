@@ -33,11 +33,6 @@ how it is enforced and what follows it - see phases 6 and 7.
 
 `/merge-verdict <pr-number|pr-url>` - the forge is detected from `git remote get-url origin`.
 
-Typical cases: "is #1042 safe to merge?" (phase 1 finds the branch stacked and the shown diff twice
-its real size), "review this PR before I approve it" (phase 3 turns a vague unease into a named
-mechanism, or drops it), "they pushed the fixes, re-review" (phase 6 finds the previous marker, sees
-a new SHA, and publishes a second verdict rather than editing the first).
-
 Run the phases in order; phase 7 applies only to a PR you authored or were asked to drive. Phase 4
 precedes phase 5 because a verdict without an executed barrier is an opinion. This skill and its
 references are English; the published verdict follows the language of the PR. Publishing in phase 6 is outward-facing and visible to the team - ask for confirmation
@@ -46,6 +41,8 @@ first, unless the request explicitly says to post directly.
 semctx evidence applies only when the checkout under review holds `.semctx/` and the semctx MCP
 tools answer; `references/semctx.md` defines that guard and the semctx step of phases 1 to 4. When
 the guard fails, skip every semctx step and never mention semctx in the verdict.
+
+Each phase names the reference to read when it starts; read it then, not before.
 
 ## Steps
 
@@ -89,15 +86,8 @@ the guard fails, skip every semctx step and never mention semctx in the verdict.
 3. **Sweep the failure classes.** Put all ten questions in `references/failure-classes.md` to the diff.
    Record, per class, one of: not applicable, holds because `<evidence>`, or broken by `<mechanism>`.
    Only the third form produces a blocker from this sweep; the contract ledger takes precedence
-   independently. When the head under review was written in this session,
-   delegate the sweep to a fresh read-only context scoped to the diff: the context that produced the
-   diff shares the blind spot that produced the defect, and records `holds` for the class it has just
-   broken. When no fresh context is available - a host that spawns no subagent, or a session whose
-   rules forbid it - run the sweep here and write its provenance into the barrier paragraph as a
-   declared limit of the evidence. Skipping the sweep is not the alternative, and neither is claiming
-   an independence you did not have. The sweep can add findings; it can neither replace a ledger row nor turn `absent`
-   behaviour-level evidence into `holds`. A semctx `BLOCK` or `WARN` is one more question for this
-   sweep, and blocks only once a mechanism is named.
+   independently. When the head under review was written in this session, that reference says who
+   runs the sweep.
 
 4. **Run the barrier, then declare its holes.** Run lint, typecheck and tests the way the project runs
    them - including inside a container when the project requires it, since numbers from the wrong
@@ -122,8 +112,7 @@ the guard fails, skip every semctx step and never mention semctx in the verdict.
 
 5. **Return a verdict.** Exactly one of _changes required_, _approved with reservations_, _approved_.
    Write it in the order defined by `assets/verdict-template.md`. Lead with the decision, one next
-   action and the current status before the detail. Keep ledger rows in visible groups of five when
-   more are needed, without omitting any row or evidence. State every blocker by location, cause,
+   action and the current status before the detail. State every blocker by location, cause,
    failure mechanism and lift criterion. A non-excluded promised requirement without implementation
    or evidence blocks; name the missing outcome and the implementation and evidence needed to lift it. Both approval verdicts
    require every non-excluded row to hold an implementation, reproduced positive evidence on the exact head and a
@@ -151,22 +140,10 @@ the guard fails, skip every semctx step and never mention semctx in the verdict.
    the reader knows nothing mechanical is holding the merge button.
 
 7. **Close out your own PR.** When you authored the PR or were asked to drive it and it is not merged
-   yet, the verdict is your work list, not a question for the user. Fix every non-blocking finding
-   in the same PR, including one in code the diff did not write - that one in a commit of its own,
-   so it reverts apart from the feature - then rerun this skill on the new head unless the user
-   waived the re-review. Open a ticket through `business-issue` only for a product decision or a
-   separate concern, and name which in the report. Never merge while a non-blocking finding has
-   neither a fixing commit nor a ticket. Once the PR is merged, list the
-   leftover findings and let the user choose between a follow-up PR and tickets: past sessions asked
-   for both. An explicit instruction from the user on a finding wins over this phase, and it never
-   applies to another author's PR.
+   yet, the verdict is your work list, not a question for the user: follow `references/own-pr.md`.
 
 ## Gotchas
 
-- **The base the forge reports is not the base to review** - and it errs in both directions. A PR that
-  targets its parent branch hides what the parent still owes; a PR that targets the integration branch
-  while sitting on an unmerged parent swells with the parent's work. Recompute the base from the
-  parent's head and put retargeting in the lift criterion.
 - **The comment body passed inline** - apostrophes, backticks and accented text break shell quoting and
   silently truncate the comment. Always pass the body through a file (see `references/forges.md`).
 - **A stale marker updated instead of superseded** - the SHA in the marker going stale on the next push
@@ -194,26 +171,9 @@ the guard fails, skip every semctx step and never mention semctx in the verdict.
   decision, next action and status short, then retain the complete ledger and the barrier limits.
 - **Numbers copied from the PR's own pipeline** - a green pipeline is context for phase 1, never the
   barrier of phase 4. The barrier is what you ran, authenticated, on the head you checked out.
-- **`semctx_verify_change` called without a diff** - it then analyses the working tree against
-  `HEAD`, empty on the clean checkout of phase 1, and returns a `PASS` over nothing. Pass the diff
-  from the recomputed base as `gitDiff`.
-- **A semctx index sealed on another commit** - the index stays on the commit it was built from
-  while the branch moves on, and its impact then describes a tree that is not the head. Compare
-  `indexedHeadCommit` with the head SHA, then declare the evidence `unavailable`, or reindex that
-  head once the user confirms it.
-- **A semctx `BLOCK` promoted to a blocker** - it reports an authored invariant, or a contract
-  tagged critical or security, changed without a covering test: a static fact with no sequence.
-  Put it to the diff in phase 3; it blocks only with a named mechanism, and the missing test is a
-  ledger gap.
-- **Partial coverage read as a clean blast radius** - semctx analysed only part of the repository,
-  so a negative claim drawn from it, such as "nothing else is impacted", asserts what was never
-  examined. Write only what semctx reported, attributed.
 - **The package script mistaken for the CI gate** - the repository's `lint` script may walk the whole
   tree while the pipeline lints only changed files. Its count then measures a backlog that predates
   the head under review. Take the command from the CI configuration, and name which one you ran.
-- **Non-blocking findings on your own PR handed back to the user** - asking which to fix, ticketing
-  them by default, or merging over them leaves the user to dictate the disposition, which happened
-  in 9 of 216 past sessions that ran this skill. Apply phase 7: fix them in the PR before the merge.
 
 ## Constraints
 
@@ -244,22 +204,17 @@ the guard fails, skip every semctx step and never mention semctx in the verdict.
 - Never merge a PR you authored or drive while a non-blocking finding has neither a fixing commit
   nor a ticket.
 - Never call a semctx tool when the checkout under review lacks `.semctx/`, and never mention semctx
-  in a verdict whose guard failed.
-- Never use semctx evidence whose `indexedHeadCommit` differs from the head SHA under review; never
-  reindex without the user's confirmation, on another head, or without `--root` naming the checkout
-  under review, run `semctx_setup`, or install a semctx hook or guarded mode from a review.
-- Never let a semctx `PASS` fill a ledger cell, a semctx `BLOCK` block without a named mechanism, or
-  partial coverage support a negative claim.
+  in a verdict whose guard failed. Once the guard holds, `references/semctx.md` adds its own.
 
 ## References
 
-- [references/forges.md](references/forges.md) - forge detection and the GitHub/Bitbucket command
-  parity table. Read in phase 1, before the first CLI call.
-- [references/failure-classes.md](references/failure-classes.md) - the ten failure classes as questions
-  to put to the diff. Read in phase 3.
-- [assets/verdict-template.md](assets/verdict-template.md) - the verdict skeleton with its required
-  slots, ledger included. Filled in phase 5, published in phase 6.
-- [references/semctx.md](references/semctx.md) - the semctx guard and its step in phases 1 to 4.
-  Read in phase 1, only once `.semctx/` is found in the checkout under review.
-- [references/cases.md](references/cases.md) - five behavioural cases with their expected verdicts,
-  the record of what they have never validated, and the phase 7 trial record.
+- [references/forges.md](references/forges.md) - forge commands, real base, enforcement. Phase 1,
+  before the first CLI call.
+- [references/failure-classes.md](references/failure-classes.md) - who sweeps, the ten classes.
+  Phase 3.
+- [assets/verdict-template.md](assets/verdict-template.md) - the verdict skeleton. Phase 5.
+- [references/own-pr.md](references/own-pr.md) - phase 7, only on a PR you authored or drive.
+- [references/semctx.md](references/semctx.md) - guard, phases 1 to 4, gotchas, constraints.
+  Phase 1, only once `.semctx/` is found in the checkout under review.
+- [references/cases.md](references/cases.md) - behavioural cases, typical requests, trial records.
+  Only to evaluate or change this skill.

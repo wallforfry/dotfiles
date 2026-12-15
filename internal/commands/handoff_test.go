@@ -69,6 +69,20 @@ func TestAgentHandoffUsesExplicitThresholdAndIgnoresSidechains(t *testing.T) {
 	}
 }
 
+func TestAgentHandoffFallsBackToDefaultThresholdWithoutWindow(t *testing.T) {
+	temporary := t.TempDir()
+	transcript := filepath.Join(temporary, "transcript.jsonl")
+	if err := os.WriteFile(transcript, []byte(usageLine(defaultHandoffThreshold)+"\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	input := fmt.Sprintf(`{"transcript_path":%q,"session_id":"default"}`, transcript)
+	runtime, stdout, _ := testRuntime(&fakeExecutor{}, map[string]string{"XDG_STATE_HOME": temporary})
+	runtime.Stdin = strings.NewReader(input)
+	if code := AgentHandoff(runtime, nil); code != 0 || !strings.Contains(stdout.String(), "300k handoff threshold") {
+		t.Fatalf("code = %d, stdout = %q", code, stdout.String())
+	}
+}
+
 func TestAgentHandoffFailsOpenOnInvalidInput(t *testing.T) {
 	runtime, stdout, _ := testRuntime(&fakeExecutor{}, map[string]string{"HANDOFF_TOKEN_THRESHOLD": "invalid"})
 	runtime.Stdin = strings.NewReader("not-json")
