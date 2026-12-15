@@ -3,10 +3,12 @@ package telemetry
 import "slices"
 
 var claudeRecordTypes = []string{
-	"agent-name", "assistant", "atis-latch", "artifact-autoreact-ledger", "artifact-comment-monitor",
-	"attachment", "bridge-session", "cost-state", "custom-title", "failed", "file-history-delta",
+	"agent-name", "api-request", "api-request-blob", "api-request-route", "api-request-shape",
+	"assistant", "atis-latch", "artifact-autoreact-ledger", "artifact-comment-monitor", "attachment",
+	"bridge-session", "cost-state", "custom-title", "denial-counts", "failed", "file-history-delta",
 	"file-history-snapshot", "frame-link", "last-prompt", "launched", "mode", "pr-link",
-	"queue-operation", "relocated", "result", "started", "system", "user", "worktree-state",
+	"queue-operation", "relocated", "result", "session-owner", "started", "system", "tools-used",
+	"user", "worktree-state",
 }
 
 var codexRecordTypes = []string{
