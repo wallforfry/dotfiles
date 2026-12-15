@@ -10,7 +10,7 @@ import (
 	"strings"
 )
 
-const CacheVersion = 18
+const CacheVersion = 19
 
 const worktreeGuardRefusal = "too complex to verify that it stays inside the worktree"
 

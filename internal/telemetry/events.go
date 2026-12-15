@@ -55,6 +55,9 @@ func normalizedEvents(source string, record map[string]any) []event {
 }
 
 func claudeEvents(record map[string]any) []event {
+	if recordType := record["type"]; recordType != "assistant" && recordType != "user" {
+		return nil
+	}
 	message, ok := object(record["message"])
 	if !ok {
 		return nil
