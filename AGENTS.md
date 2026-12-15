@@ -129,6 +129,6 @@ with `chezmoi status`, which prints paths only.
 - Public files load those fragments without naming what is in them - a `[ -f … ] && source …`, a git
   `[include]`, an `@CONTEXT.md` guarded by the `pro` profile.
 - Fragments specific to the `pro` profile are listed in `.chezmoiignore` under
-  `{{ if ne .profile "pro" }}`, so other machines never prompt for a passphrase they do not need.
+  `{{ if ne .profile "pro" }}`, so other machines never decrypt nor deploy content they do not use.
 - An encrypted file is still downloadable by anyone. The passphrase is the only barrier, and it is
   attackable offline: never weaken it, never write it down here.
