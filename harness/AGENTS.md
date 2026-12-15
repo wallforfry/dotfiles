@@ -26,6 +26,8 @@ Raising a concern never blocks delivery: state it, then proceed as described in 
   `cd … &&`, and write files with the edit tools instead of a heredoc or an inline script.
 - **A refusal ends the approach.** When a guard, hook or permission classifier refuses a call, do
   not rephrase the same action to get past it: comply with its stated fix, or report the block.
+- **Stop what you started.** Before handing back, stop the servers, containers and databases this
+  session launched, unless the user needs them running; then name the ones left up.
 
 ## External Content
 
@@ -41,6 +43,11 @@ Raising a concern never blocks delivery: state it, then proceed as described in 
   fix the gap rather than claim green.
 - **Name the environment.** Evidence is valid only where produced. List supported targets and those
   exercised; one container, shell or OS proves nothing about the others.
+- **"Fixed" means observed fixed where it failed.** A UI fix needs the rendered result, a build
+  fix the build, a CI fix the pipeline after the push. When you cannot observe that target, say
+  "unverified" and name what the user must check.
+- **Query external state; never recall it.** Whether a PR is merged, a ticket closed or a pipeline
+  green is read from its source at the moment you state it. A claimed bug cites the line you read.
 - **Report counts, not adjectives.** "18/18 builds, 0 errors, 7/7 tests" is evidence; "all good" is
   not.
 
